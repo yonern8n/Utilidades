@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard de Utilidades y Presupuesto Corporativo | BEL</title>
+  <!-- Chart.js para visualizaciones dinámicas -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================================
+       1. VARIABLES DE COLOR E IDENTIDAD CORPORATIVA BEL
+       ========================================================================= */
+    :root {
+      --bel-green: #00AE50;         /* Verde Principal (GyP) */
+      --bel-green-hover: #009946;   /* Verde Hover */
+      --bel-teal: #008E8B;          /* Verde Azulado / Teal (GyP) */
+      --bel-orange: #F36500;        /* Naranja Acento (GyP) */
+      --bel-blue: #006DC3;          /* Azul Corporativo (GyP) */
+      --bel-blue-light: #E6F2FA;    /* Azul tenue de fondo */
+      --bel-gray: #5A6577;          /* Gris Neutro / Subtítulos */
+      --bel-gray-light: #F4F6F8;    /* Fondo general gris claro */
+      --bel-card-bg: #FFFFFF;       /* Fondo blanco puro para tarjetas */
+      --bel-border: #CDCECF;        /* Borde limpio estilo GyP */
+      --text-dark: #1A202C;         /* Texto principal */
+      --text-muted: #5A6577;        /* Texto secundario */
+      --danger: #EF4444;            /* Rojo para negativos */
+      --danger-bg: #FEF2F2;         /* Fondo rojo suave */
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+    }
+
+    /* RESET & BASE */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html,
+    body {
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bel-gray-light);
+      color: var(--text-dark);
+      line-height: 1.35;
+      padding: 8px 14px;
+    }
+
+    .container {
+      max-width: 100%;
+      height: 100%;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* =========================================================================
+       2. ENCABEZADO (HEADER) CON LOGO EN ESQUINA SUPERIOR DERECHA
+       ========================================================================= */
+    header.corporate-header {
+      flex: 0 0 auto;
+      background: #FFFFFF;
+      border: 1px solid var(--bel-border);
+      border-bottom: 3px solid var(--bel-green);
+      color: var(--text-dark);
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      gap: 16px;
+    }
+
+    /* Detalle decorativo sutil en el header */
+    header.corporate-header::after {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: 12%;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(0, 142, 139, 0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .header-content {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 1;
+    }
+
+    .header-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .header-title-row h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title-row h1 .icon-brand {
+      color: var(--bel-green);
+    }
+
+    .badge-corporate {
+      background: var(--bel-teal);
+      border: 1px solid var(--bel-teal);
+      color: #ffffff;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-corporate::before {
+      content: '';
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #ffffff;
+    }
+
+    .header-subtitle {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    /* LOGO BEL - ESQUINA SUPERIOR DERECHA */
+    .header-logo-container {
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    .logo-bel {
+      max-height: 55px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+      transition: transform 0.2s ease;
+    }
+
+    .logo-bel:hover {
+      transform: scale(1.03);
+    }
+
+    /* Fallback visual cuando no hay imagen física */
+    .logo-fallback {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      background: #F9FAFB;
+      border: 1.5px solid var(--bel-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-dark);
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 1.5px;
+      gap: 8px;
+    }
+    .logo-fallback span.bel-accent {
+      color: var(--bel-teal);
+    }
+
+    /* =========================================================================
+       3. TARJETAS DE INDICADORES (KPI CARDS)
+       ========================================================================= */
+    .kpi-grid {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-card {
+      background: var(--bel-card-bg);
+      border: 1px solid var(--bel-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Borde lateral de énfasis corporativo estilo GyP */
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4.5px;
+      height: 100%;
+      background: var(--bel-green); /* Verde Principal por defecto */
+    }
+
+    .kpi-card .kpi-value { color: var(--bel-green); }
+    .kpi-card.blue::before { background: var(--bel-blue); }
+    .kpi-card.blue .kpi-value { color: var(--bel-blue); }
+    .kpi-card.teal::before { background: var(--bel-teal); }
+    .kpi-card.teal .kpi-value { color: var(--bel-teal); }
+    .kpi-card.orange::before { background: var(--bel-orange); }
+    .kpi-card.orange .kpi-value { color: var(--bel-orange); }
+    .kpi-card.gray::before { background: var(--bel-orange); }
+    .kpi-card.gray .kpi-value { color: var(--bel-orange); }
+    .kpi-card.accent::before { background: linear-gradient(180deg, var(--bel-green) 0%, var(--bel-blue) 100%); }
+
+    .kpi-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--bel-gray);
+      margin-bottom: 3px;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-dark);
+      letter-spacing: -0.6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-subtitle {
+      font-size: 11.5px;
+      color: var(--bel-gray);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    /* =========================================================================
+       4. PANEL DE FILTROS INTERACTIVOS
+       ========================================================================= */
+    .filters-panel {
+      flex: 0 0 auto;
+      background: var(--bel-card-bg);
+      border: 1px solid var(--bel-border);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 8px;
+    }
+
+    .filters-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--bel-border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .filters-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .filters-title svg {
+      color: var(--bel-green);
+    }
+
+    .filters-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Botón Primario: Exportar CSV en Verde Corporativo */
+    .btn-primary-green {
+      background-color: var(--bel-green);
+      color: #ffffff;
+      border: 1px solid transparent;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary-green:hover {
+      background-color: var(--bel-green-hover);
+      box-shadow: 0 4px 10px rgba(0, 174, 80, 0.25);
+    }
+
+    /* Botón Secundario: Limpiar Filtros */
+    .btn-secondary {
+      background: var(--bel-blue-light);
+      color: var(--bel-blue);
+      border: 1px solid #bfdbfe;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bel-blue);
+      color: #ffffff;
+      border-color: var(--bel-blue);
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 18px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--bel-gray);
+    }
+
+    .filter-group select, 
+    .filter-group input {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--bel-border);
+      background-color: #ffffff;
+      font-size: 14px;
+      color: var(--text-dark);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    .filter-group select:focus, 
+    .filter-group input:focus {
+      border-color: var(--bel-blue);
+      box-shadow: 0 0 0 3px rgba(0, 109, 195, 0.15);
+    }
+
+    /* =========================================================================
+       5. SECCIÓN DE GRÁFICAS (CHART.JS)
+       ========================================================================= */
+    .charts-grid {
+      flex: 0 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .chart-card {
+      background: var(--bel-card-bg);
+      border: 1px solid var(--bel-border);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-card h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .chart-card h3::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--bel-green);
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 145px;
+      width: 100%;
+    }
+
+    /* =========================================================================
+       6. TABLA DE DATOS DETALLADOS
+       ========================================================================= */
+    .table-container {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bel-card-bg);
+      border: 1px solid var(--bel-border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .table-header-bar {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--bel-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fafbfc;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .table-header-bar h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .table-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: none;
+      overflow-y: auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 11.5px;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #EDF2F7;
+      color: var(--text-dark);
+      font-weight: 700;
+      text-align: right;
+      padding: 7px 8px;
+      border-bottom: 2px solid var(--bel-border);
+      white-space: nowrap;
+      user-select: none;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    th.text-left { text-align: left; }
+    th.text-center { text-align: center; }
+
+    th:hover {
+      background: #e2e8f0;
+      color: var(--bel-blue);
+    }
+
+    td {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--bel-border);
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    td.text-left { text-align: left; }
+    td.text-center { text-align: center; }
+
+    tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    /* Badges de Año */
+    .badge-year {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-2025 {
+      background: var(--bel-blue-light);
+      color: var(--bel-blue);
+      border: 1px solid #bfdbfe;
+    }
+    .badge-2026 {
+      background: #E8F8F0;
+      color: var(--bel-green);
+      border: 1px solid #A3E6C3;
+    }
+
+    .num-neg {
+      color: var(--danger);
+      font-weight: 700;
+      background: var(--danger-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .num-zero {
+      color: #94a3b8;
+    }
+
+    .num-total {
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .col-highlight {
+      background-color: #eff6ff !important;
+      font-weight: 700;
+    }
+
+    tfoot {
+      position: sticky;
+      bottom: 0;
+      background: #E1F5EB;
+      color: #007A38;
+      font-weight: 800;
+      z-index: 10;
+    }
+
+    tfoot td {
+      border-top: 2px solid var(--bel-green);
+      padding: 13px 14px;
+      color: #007A38;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 40px;
+      color: var(--bel-gray);
+      font-size: 15px;
+    }
+
+    /* =========================================================================
+       7. COMPORTAMIENTO 100% RESPONSIVO (MEDIA QUERIES)
+       ========================================================================= */
+
+    /* TABLETS Y PANTALLAS MEDIANAS (max-width: 1024px) */
+    @media (max-width: 1024px) {
+      html,
+      body {
+        height: auto;
+        overflow-y: auto;
+        padding: 16px;
+      }
+
+      .container {
+        height: auto;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+
+      .filters-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .charts-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+
+    /* =========================================================================
+       8. IMPRESIÓN Y EXPORTACIÓN A PDF PROFESIONAL
+       ========================================================================= */
+
+    /* Botón de Imprimir / PDF */
+    .btn-print {
+      background-color: #006DC3;
+      color: #ffffff;
+      border: 1px solid transparent;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-print:hover {
+      background-color: #0059a0;
+      box-shadow: 0 4px 10px rgba(0, 109, 195, 0.3);
+    }
+
+    /* Reglas de impresión */
+    @media print {
+      /* Configuración de página: horizontal, margen mínimo */
+      @page {
+        size: landscape;
+        margin: 4mm;
+      }
+
+      /* Preservar colores corporativos exactos */
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      html,
+      body {
+        height: auto !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        background-color: #F4F6F8 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        zoom: 0.78;
+      }
+
+      /* Ocultar todos los controles interactivos */
+      .no-print,
+      .filters-panel,
+      .btn-primary-green,
+      .btn-secondary,
+      .btn-print {
+        display: none !important;
+      }
+
+      /* Eliminar max-width del contenedor para usar el 100% de la hoja */
+      .container {
+        max-width: 100% !important;
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* Header compacto */
+      header.corporate-header {
+        padding: 8px 16px !important;
+        margin-bottom: 6px !important;
+        border-radius: 6px !important;
+        overflow: visible !important;
+      }
+
+      /* KPI Cards compactas */
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 6px !important;
+        margin-bottom: 6px !important;
+      }
+
+      .kpi-card {
+        padding: 6px 10px !important;
+      }
+
+      .kpi-value {
+        font-size: 16px !important;
+      }
+
+      .kpi-title {
+        font-size: 9.5px !important;
+      }
+
+      .kpi-subtitle {
+        font-size: 9.5px !important;
+      }
+
+      /* Gráficas: altura reducida para caber en 1 hoja */
+      .charts-grid {
+        gap: 6px !important;
+        margin-bottom: 6px !important;
+      }
+
+      .chart-card {
+        padding: 8px 10px !important;
+      }
+
+      .chart-wrapper {
+        height: 125px !important;
+        max-height: 125px !important;
+        position: relative !important;
+      }
+
+      /* Tabla: eliminar scroll y ajustar tipografía */
+      .table-container {
+        margin-bottom: 4px !important;
+        overflow: visible !important;
+      }
+
+      .table-scroll {
+        max-height: none !important;
+        overflow: visible !important;
+        overflow-y: visible !important;
+        overflow-x: visible !important;
+      }
+
+      table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        font-size: 6.8pt !important;
+        white-space: normal !important;
+        border-collapse: collapse !important;
+        page-break-inside: avoid;
+      }
+
+      th {
+        position: static !important;
+        padding: 2.5px 3px !important;
+        font-size: 6.5pt !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+      }
+
+      td {
+        padding: 2px 3px !important;
+        font-size: 6.8pt !important;
+        line-height: 1.08 !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+      }
+
+      tfoot {
+        position: static !important;
+      }
+
+      /* Footer corporativo */
+      footer {
+        margin-top: 4px !important;
+        padding: 6px 12px !important;
+      }
+
+      /* Evitar cortes de página dentro de elementos clave */
+      header, .kpi-grid, .charts-grid, .table-container, footer {
+        page-break-inside: avoid;
+      }
+    }
+
+    /* TELÉFONOS MÓVILES (max-width: 640px) */
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+
+      /* Encabezado apilado ordenadamente */
+      header.corporate-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 20px;
+        gap: 16px;
+      }
+
+      .header-title-row h1 {
+        font-size: 20px;
+      }
+
+      .header-logo-container {
+        width: 100%;
+        justify-content: flex-start;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 12px;
+      }
+
+      .logo-bel {
+        max-height: 44px;
+      }
+
+      /* Tarjetas KPI en 1 columna completa */
+      .kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .kpi-value {
+        font-size: 26px;
+      }
+
+      /* Panel de Filtros en Celular */
+      .filters-panel {
+        padding: 18px;
+      }
+
+      .filters-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .filters-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr; /* Fila táctil equilibrada */
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .btn-primary-green, 
+      .btn-secondary {
+        width: 100%;
+        justify-content: center;
+        padding: 12px 10px;
+      }
+
+      .filters-grid {
+        grid-template-columns: 1fr; /* 100% vertical */
+        gap: 14px;
+      }
+
+      .chart-card {
+        padding: 16px;
+      }
+
+      .chart-wrapper {
+        height: 240px;
+      }
+    }
+
+    /* BARRA DE NAVEGACIÓN UNIFICADA DE REPORTES */
+    .nav-suite {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--bel-border);
+      border-radius: var(--radius-md);
+      padding: 6px 14px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-suite-brand {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .nav-suite-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-suite-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--text-dark);
+      background: #F8FAFC;
+      border: 1px solid var(--bel-border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-suite-btn:hover {
+      background: var(--bel-blue-light);
+      border-color: var(--bel-blue);
+      color: var(--bel-blue);
+    }
+    .nav-suite-btn.active {
+      background: var(--bel-green);
+      border-color: var(--bel-green);
+      color: #FFFFFF;
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <nav class="nav-suite no-print" aria-label="Navegación de reportes">
+      <span class="nav-suite-brand">Suite Financiera BEL</span>
+      <div class="nav-suite-links">
+        <a href="dashboard_utilidades.html" class="nav-suite-btn active">📊 Utilidades y Presupuesto</a>
+        <a href="detalle_segmento_negocios.html" class="nav-suite-btn">🏢 Detalle por Segmento</a>
+        <a href="../GyP/gyp.html" class="nav-suite-btn" onclick="return irAGyP(event)">📈 Ganancias y Pérdidas (GyP)</a>
+      </div>
+    </nav>
+    <script>
+      function irAGyP(e) {
+        if (e) e.preventDefault();
+        const sel = document.getElementById('filter-empresa');
+        const emp = sel && sel.value && sel.value !== 'ALL' ? sel.value : '';
+        const url = emp ? '../GyP/gyp.html?empresa=' + encodeURIComponent(emp) : '../GyP/gyp.html';
+        window.location.href = url;
+        return false;
+      }
+    </script>
+    <!-- =====================================================================
+         ENCABEZADO CORPORATIVO CON LOGO EN ESQUINA SUPERIOR DERECHA
+         ===================================================================== -->
+    <header class="corporate-header">
+      <div class="header-content">
+        <div class="header-title-row">
+          <h1>
+            <span class="icon-brand">📊</span>
+            Dashboard de Utilidades y Presupuesto
+          </h1>
+          <span class="badge-corporate">Datos en Tiempo Real Embebidos</span>
+        </div>
+        <p class="header-subtitle">Holding Corporativo BEL • Fuente de datos: PostgreSQL (public.consulta_full)</p>
+      </div>
+
+      <!-- LOGO BEL EN ESQUINA SUPERIOR DERECHA -->
+      <div class="header-logo-container">
+        <!-- REEMPLAZAR AQUÍ CON RUTA O BASE64 DEL LOGO BEL -->
+        <img 
+          src="logo_bel.png" 
+          alt="Logo BEL" 
+          class="logo-bel"
+          onerror="this.style.display='none'; document.getElementById('bel-logo-fallback').style.display='inline-flex';"
+        />
+        <!-- Contenedor Fallback SVG/HTML visible si no existe el archivo físico 'logo_bel.png' -->
+        <div id="bel-logo-fallback" class="logo-fallback" style="display: none;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--bel-green);">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          <span>GRUPO <span class="bel-accent">BEL</span></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         TARJETAS DE INDICADORES (KPI CARDS)
+         ===================================================================== -->
+    <div class="kpi-grid">
+      <!-- KPI 1: Total Seleccionado con Borde Verde Principal -->
+      <div class="kpi-card">
+        <div class="kpi-title" id="kpi-total-title">Total Seleccionado</div>
+        <div class="kpi-value" id="kpi-total">$ 0.00</div>
+        <div class="kpi-subtitle" id="kpi-total-sub">Suma acumulada del filtro actual</div>
+      </div>
+
+      <!-- KPI 2: Total 2025 con Borde Azul Corporativo -->
+      <div class="kpi-card blue">
+        <div class="kpi-title">Total Consolidado 2025</div>
+        <div class="kpi-value" id="kpi-2025">$ 0.00</div>
+        <div class="kpi-subtitle">28 empresas filiales</div>
+      </div>
+
+      <!-- KPI 3: Total 2026 con Borde Teal (GyP) -->
+      <div class="kpi-card teal">
+        <div class="kpi-title">Total Consolidado 2026</div>
+        <div class="kpi-value" id="kpi-2026">$ 0.00</div>
+        <div class="kpi-subtitle">Presupuesto activo</div>
+      </div>
+
+      <!-- KPI 4: Empresas Visibles con Borde Naranja (GyP) -->
+      <div class="kpi-card orange">
+        <div class="kpi-title">Empresas Visibles</div>
+        <div class="kpi-value" id="kpi-count">0</div>
+        <div class="kpi-subtitle" id="kpi-count-sub">Registros en pantalla</div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         PANEL DE FILTROS INTERACTIVOS
+         ===================================================================== -->
+    <div class="filters-panel">
+      <div class="filters-header">
+        <div class="filters-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+          </svg>
+          Filtros de Control Ejecutivo
+        </div>
+        <div class="filters-actions">
+          <button class="btn-secondary no-print" onclick="resetFilters()">↺ Limpiar Filtros</button>
+          <button class="btn-primary-green no-print" onclick="exportCSV()">📥 Exportar a CSV</button>
+          <button class="btn-print no-print" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        </div>
+      </div>
+
+      <div class="filters-grid">
+        <!-- Filtro Año -->
+        <div class="filter-group">
+          <label for="filter-anio">Año Fiscal:</label>
+          <select id="filter-anio" onchange="applyFilters()">
+            <option value="ALL">Todos los Años (2025 y 2026)</option>
+            <option value="2026" selected>Año 2026</option>
+            <option value="2025">Año 2025</option>
+          </select>
+        </div>
+
+        <!-- Filtro Grupo -->
+        <div class="filter-group">
+          <label for="filter-grupo">Grupo Corporativo:</label>
+          <select id="filter-grupo" onchange="onGrupoChange()">
+            <option value="ALL">Todos los Grupos</option>
+          </select>
+        </div>
+
+        <!-- Filtro Empresa -->
+        <div class="filter-group">
+          <label for="filter-empresa">Empresa Filial:</label>
+          <select id="filter-empresa" onchange="applyFilters()">
+            <option value="ALL">Todas las Empresas</option>
+          </select>
+        </div>
+
+        <!-- Filtro Mes -->
+        <div class="filter-group">
+          <label for="filter-mes">Mes de Enfoque:</label>
+          <select id="filter-mes" onchange="applyFilters()">
+            <option value="ALL">Todos los Meses (Total Anual)</option>
+            <option value="enero">Enero</option>
+            <option value="febrero">Febrero</option>
+            <option value="marzo">Marzo</option>
+            <option value="abril">Abril</option>
+            <option value="mayo">Mayo</option>
+            <option value="junio">Junio</option>
+            <option value="julio">Julio</option>
+            <option value="agosto">Agosto</option>
+            <option value="septiembre">Septiembre</option>
+            <option value="octubre">Octubre</option>
+            <option value="noviembre">Noviembre</option>
+            <option value="diciembre">Diciembre</option>
+          </select>
+        </div>
+
+        <!-- Buscador general -->
+        <div class="filter-group">
+          <label for="filter-search">Búsqueda rápida:</label>
+          <input type="text" id="filter-search" placeholder="Buscar por código, grupo o empresa..." onkeyup="applyFilters()">
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         VISUALIZACIONES GRÁFICAS (CHART.JS)
+         ===================================================================== -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Tendencia Mensual Comparativa (Ene - Dic)</h3>
+        <div class="chart-wrapper">
+          <canvas id="chartMensual"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Rendimiento Consolidado por Grupo</h3>
+        <div class="chart-wrapper">
+          <canvas id="chartGrupos"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         TABLA DE DATOS DETALLADA
+         ===================================================================== -->
+    <div class="table-container">
+      <div class="table-header-bar">
+        <h3>Detalle de Registros Consolidados</h3>
+        <span id="table-info" style="font-size: 13px; color: var(--bel-gray); font-weight: 500;">Mostrando registros</span>
+      </div>
+
+      <div class="table-scroll">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th class="text-center" onclick="sortTable('codigo')">Cód.</th>
+              <th class="text-left" onclick="sortTable('grupo')">Grupo</th>
+              <th class="text-left" onclick="sortTable('empresa')">Empresa</th>
+              <th class="text-center" onclick="sortTable('anio')">Año</th>
+              <th class="col-enero" onclick="sortTable('enero')">Ene</th>
+              <th class="col-febrero" onclick="sortTable('febrero')">Feb</th>
+              <th class="col-marzo" onclick="sortTable('marzo')">Mar</th>
+              <th class="col-abril" onclick="sortTable('abril')">Abr</th>
+              <th class="col-mayo" onclick="sortTable('mayo')">May</th>
+              <th class="col-junio" onclick="sortTable('junio')">Jun</th>
+              <th class="col-julio" onclick="sortTable('julio')">Jul</th>
+              <th class="col-agosto" onclick="sortTable('agosto')">Ago</th>
+              <th class="col-septiembre" onclick="sortTable('septiembre')">Sep</th>
+              <th class="col-octubre" onclick="sortTable('octubre')">Oct</th>
+              <th class="col-noviembre" onclick="sortTable('noviembre')">Nov</th>
+              <th class="col-diciembre" onclick="sortTable('diciembre')">Dic</th>
+              <th class="col-total_anual" onclick="sortTable('total_anual')">Total Anual</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <!-- Filas dinámicas generadas por JS -->
+          </tbody>
+          <tfoot id="tableFoot">
+            <!-- Totales calculados dinámicamente -->
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- =====================================================================
+       LÓGICA JAVASCRIPT CON DATOS EMBEBIDOS Y FILTRADO
+       ===================================================================== -->
+  <script>
+    // DATOS EMBEBIDOS DE POSTGRESQL (public.consulta_full)
+    const RAW_DATA = [{"codigo": "1", "grupo": "APL", "empresa": "JAC", "anio": 2025, "enero": 570.3, "febrero": 224.5, "marzo": -208.0, "abril": 1202.7, "mayo": 2040.3, "junio": 554.2, "julio": 2818.6, "agosto": 5276.0, "septiembre": 6532.6, "octubre": 4700.4, "noviembre": 3956.2, "diciembre": 2383.1, "total_anual": 30050.9}, {"codigo": "2", "grupo": "COMERCIALIZADORA", "empresa": "COMERCIALIZADORA", "anio": 2025, "enero": 0.0, "febrero": 0.0, "marzo": 0.0, "abril": 0.0, "mayo": 0.0, "junio": 0.0, "julio": 0.0, "agosto": 0.0, "septiembre": 0.0, "octubre": 0.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 0.0}, {"codigo": "3", "grupo": "BELFICA", "empresa": "BELFICA", "anio": 2025, "enero": 0.0, "febrero": 0.0, "marzo": 0.0, "abril": 0.0, "mayo": 0.0, "junio": 0.0, "julio": 0.0, "agosto": 0.0, "septiembre": 0.0, "octubre": 0.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 0.0}, {"codigo": "4", "grupo": "REPUESTOS Y LUBRICANTES", "empresa": "PROPARTS", "anio": 2025, "enero": 0.0, "febrero": 0.0, "marzo": 0.0, "abril": 0.0, "mayo": 0.0, "junio": 0.0, "julio": 0.0, "agosto": 0.0, "septiembre": 0.0, "octubre": 0.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 0.0}, {"codigo": "4", "grupo": "REPUESTOS Y LUBRICANTES", "empresa": "REPUESTOS", "anio": 2025, "enero": 35.8, "febrero": 36.0, "marzo": 35.9, "abril": -20.5, "mayo": 70.4, "junio": 62.0, "julio": 89.2, "agosto": 47.7, "septiembre": 78.0, "octubre": 97.6, "noviembre": 41.6, "diciembre": -24.8, "total_anual": 548.9}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "BEL MARINE", "anio": 2025, "enero": 0.0, "febrero": 0.0, "marzo": 0.0, "abril": 0.0, "mayo": 0.0, "junio": 0.0, "julio": 0.0, "agosto": 0.0, "septiembre": 0.0, "octubre": 0.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 0.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "BEL PROJEC", "anio": 2025, "enero": 0.0, "febrero": 0.0, "marzo": 0.0, "abril": 0.0, "mayo": 0.0, "junio": 0.0, "julio": 0.0, "agosto": 0.0, "septiembre": 0.0, "octubre": 0.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 0.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "BELBUS", "anio": 2025, "enero": 0.0, "febrero": 0.0, "marzo": 0.0, "abril": 0.0, "mayo": 0.0, "junio": 0.0, "julio": 0.0, "agosto": 0.0, "septiembre": 0.0, "octubre": 0.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 0.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "ENERGY", "anio": 2025, "enero": 0.0, "febrero": 0.0, "marzo": 0.0, "abril": 0.0, "mayo": 0.0, "junio": 0.0, "julio": 0.0, "agosto": 0.0, "septiembre": 0.0, "octubre": 0.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 0.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "MAQUINARIA", "anio": 2025, "enero": 0.0, "febrero": 0.0, "marzo": 0.0, "abril": 0.0, "mayo": 0.0, "junio": 0.0, "julio": 0.0, "agosto": 0.0, "septiembre": 0.0, "octubre": 0.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 0.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "MONTACARGAS", "anio": 2025, "enero": 0.0, "febrero": 0.0, "marzo": 0.0, "abril": 0.0, "mayo": 0.0, "junio": 0.0, "julio": 0.0, "agosto": 0.0, "septiembre": 0.0, "octubre": 0.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 0.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "MOTOS", "anio": 2025, "enero": -8.8, "febrero": 8.9, "marzo": 10.5, "abril": 12.4, "mayo": 7.1, "junio": 8.2, "julio": 11.1, "agosto": 40.1, "septiembre": 24.9, "octubre": -4.6, "noviembre": 19.9, "diciembre": 44.0, "total_anual": 173.7}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "TRACTORES", "anio": 2025, "enero": 0.0, "febrero": -0.6, "marzo": -2.4, "abril": -2.0, "mayo": -6.7, "junio": -9.5, "julio": -5.4, "agosto": -3.0, "septiembre": -7.1, "octubre": -8.3, "noviembre": -12.6, "diciembre": -4.1, "total_anual": -61.7}, {"codigo": "6", "grupo": "CONCESIONARIOS", "empresa": "CONCESIONARIOS", "anio": 2025, "enero": 216.1, "febrero": 202.4, "marzo": 250.9, "abril": 86.7, "mayo": 168.8, "junio": 69.6, "julio": 28.5, "agosto": 140.5, "septiembre": 165.0, "octubre": 316.1, "noviembre": 284.8, "diciembre": 293.0, "total_anual": 2222.4}, {"codigo": "7", "grupo": "ALQUILER DE FLOTA", "empresa": "Inversiones Motors Lara", "anio": 2025, "enero": 50.5, "febrero": 39.5, "marzo": 83.8, "abril": 59.8, "mayo": 92.5, "junio": 55.9, "julio": 89.9, "agosto": 92.5, "septiembre": 79.4, "octubre": 99.0, "noviembre": 48.3, "diciembre": 62.7, "total_anual": 853.8}, {"codigo": "8", "grupo": "TRANSPORTE", "empresa": "Transporte Don Lino", "anio": 2025, "enero": -4.3, "febrero": 0.1, "marzo": 5.9, "abril": -3.3, "mayo": -23.4, "junio": -23.4, "julio": -3.9, "agosto": 1.2, "septiembre": 2.7, "octubre": -4.6, "noviembre": -4.1, "diciembre": -15.1, "total_anual": -72.2}, {"codigo": "8", "grupo": "TRANSPORTE", "empresa": "Transporte Mega Motors", "anio": 2025, "enero": -13.2, "febrero": -23.2, "marzo": -17.6, "abril": -4.4, "mayo": 0.5, "junio": -0.3, "julio": 14.0, "agosto": 47.1, "septiembre": 52.6, "octubre": 42.7, "noviembre": 38.5, "diciembre": 7.6, "total_anual": 144.3}, {"codigo": "9", "grupo": "GRUPO CARNICO", "empresa": "Alimentos La Natera", "anio": 2025, "enero": 0.0, "febrero": 0.0, "marzo": 0.0, "abril": 0.0, "mayo": 0.0, "junio": 0.0, "julio": 0.0, "agosto": -2.8, "septiembre": -0.5, "octubre": -2.5, "noviembre": -2.4, "diciembre": -9.1, "total_anual": -17.3}, {"codigo": "9", "grupo": "GRUPO CARNICO", "empresa": "Coma Carne", "anio": 2025, "enero": -12.7, "febrero": -13.1, "marzo": -13.5, "abril": -0.8, "mayo": -8.0, "junio": 4.9, "julio": -12.5, "agosto": -13.5, "septiembre": -16.4, "octubre": -13.3, "noviembre": -12.4, "diciembre": -13.6, "total_anual": -124.9}, {"codigo": "9", "grupo": "GRUPO CARNICO", "empresa": "Ganaderia", "anio": 2025, "enero": -0.3, "febrero": 3.5, "marzo": -1.5, "abril": -21.0, "mayo": -14.8, "junio": 23.1, "julio": 32.8, "agosto": -15.1, "septiembre": 79.0, "octubre": 40.4, "noviembre": -1.6, "diciembre": 4.7, "total_anual": 129.2}, {"codigo": "9", "grupo": "GRUPO CARNICO", "empresa": "Matadero Industrial Paraguana", "anio": 2025, "enero": -0.3, "febrero": 0.4, "marzo": -2.3, "abril": 7.4, "mayo": 15.0, "junio": 14.7, "julio": 16.3, "agosto": 1.4, "septiembre": 2.4, "octubre": -0.3, "noviembre": -3.1, "diciembre": -5.3, "total_anual": 46.3}, {"codigo": "10", "grupo": "AGROINDUSTRIAL", "empresa": "Agricultura", "anio": 2025, "enero": -84.5, "febrero": -24.6, "marzo": -36.1, "abril": 291.2, "mayo": 338.3, "junio": 28.2, "julio": 108.5, "agosto": 40.1, "septiembre": -59.8, "octubre": -75.5, "noviembre": -317.7, "diciembre": 56.4, "total_anual": 264.5}, {"codigo": "10", "grupo": "AGROINDUSTRIAL", "empresa": "Agropecuaria San Marino & Anprocave", "anio": 2025, "enero": 0.0, "febrero": 0.0, "marzo": 0.0, "abril": 0.0, "mayo": 0.0, "junio": 0.0, "julio": 0.0, "agosto": 0.0, "septiembre": 0.0, "octubre": 0.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 0.0}, {"codigo": "10", "grupo": "AGROINDUSTRIAL", "empresa": "Alimentos Campo lindo", "anio": 2025, "enero": 0.0, "febrero": 0.0, "marzo": 0.0, "abril": 0.0, "mayo": 0.0, "junio": 0.0, "julio": 0.0, "agosto": 0.0, "septiembre": 0.0, "octubre": 0.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 0.0}, {"codigo": "11", "grupo": "INMOBILIARIA Y CONSTRUCCION", "empresa": "HORMIGONES", "anio": 2025, "enero": 18.4, "febrero": 16.3, "marzo": 17.3, "abril": 27.6, "mayo": 57.7, "junio": 70.0, "julio": 38.0, "agosto": 77.5, "septiembre": 54.4, "octubre": 53.0, "noviembre": 40.6, "diciembre": 14.7, "total_anual": 485.5}, {"codigo": "11", "grupo": "INMOBILIARIA Y CONSTRUCCION", "empresa": "INMOBILIARIA", "anio": 2025, "enero": 21.6, "febrero": 28.1, "marzo": 22.7, "abril": 12.7, "mayo": 22.1, "junio": 23.3, "julio": 33.9, "agosto": 25.5, "septiembre": 45.4, "octubre": 28.3, "noviembre": 7.2, "diciembre": -18.6, "total_anual": 252.2}, {"codigo": "12", "grupo": "OTROS NEGOCIOS", "empresa": "HOTEL", "anio": 2025, "enero": 0.3, "febrero": 2.6, "marzo": 3.8, "abril": 1.2, "mayo": 2.2, "junio": -1.9, "julio": 2.2, "agosto": 3.2, "septiembre": 3.3, "octubre": 3.5, "noviembre": 2.2, "diciembre": 1.0, "total_anual": 23.6}, {"codigo": "12", "grupo": "OTROS NEGOCIOS", "empresa": "PARQUE JARDIN", "anio": 2025, "enero": 6.4, "febrero": 6.3, "marzo": 12.8, "abril": 1.7, "mayo": -2.3, "junio": 7.6, "julio": 15.1, "agosto": 9.1, "septiembre": 31.6, "octubre": 5.0, "noviembre": 9.8, "diciembre": -5.6, "total_anual": 97.5}, {"codigo": "1", "grupo": "APL", "empresa": "JAC", "anio": 2026, "enero": 4087.0, "febrero": 5421.0, "marzo": 5414.0, "abril": 3192.0, "mayo": 5535.0, "junio": 7550.0, "julio": 5960.0, "agosto": 5799.0, "septiembre": 8079.0, "octubre": 7955.0, "noviembre": 15520.0, "diciembre": 0.0, "total_anual": 74512.0}, {"codigo": "2", "grupo": "COMERCIALIZADORA", "empresa": "COMERCIALIZADORA", "anio": 2026, "enero": 237.0, "febrero": 623.0, "marzo": 545.0, "abril": 436.0, "mayo": 650.0, "junio": 416.0, "julio": 597.0, "agosto": 756.0, "septiembre": 1264.0, "octubre": 1322.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 6846.0}, {"codigo": "3", "grupo": "BELFICA", "empresa": "BELFICA", "anio": 2026, "enero": 212.0, "febrero": 239.0, "marzo": 243.0, "abril": 291.0, "mayo": 260.0, "junio": 328.0, "julio": 397.0, "agosto": 451.0, "septiembre": 622.0, "octubre": 513.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 3556.0}, {"codigo": "4", "grupo": "REPUESTOS Y LUBRICANTES", "empresa": "PROPARTS", "anio": 2026, "enero": 16.0, "febrero": 45.0, "marzo": 26.0, "abril": 57.0, "mayo": 70.0, "junio": 132.0, "julio": 113.0, "agosto": 120.0, "septiembre": 99.0, "octubre": 123.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 801.0}, {"codigo": "4", "grupo": "REPUESTOS Y LUBRICANTES", "empresa": "REPUESTOS", "anio": 2026, "enero": 69.0, "febrero": 87.0, "marzo": 115.0, "abril": 37.0, "mayo": 98.0, "junio": 123.0, "julio": 114.0, "agosto": 104.0, "septiembre": 146.0, "octubre": 166.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 1059.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "BEL MARINE", "anio": 2026, "enero": -4.0, "febrero": -4.0, "marzo": -4.0, "abril": -4.0, "mayo": -6.0, "junio": -7.0, "julio": -8.0, "agosto": -7.0, "septiembre": -15.0, "octubre": 2.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": -57.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "BEL PROJEC", "anio": 2026, "enero": -5.0, "febrero": -4.0, "marzo": -6.0, "abril": -4.0, "mayo": 8.0, "junio": 0.0, "julio": -7.0, "agosto": -7.0, "septiembre": -14.0, "octubre": -15.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": -54.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "BELBUS", "anio": 2026, "enero": -5.0, "febrero": -5.0, "marzo": -5.0, "abril": 15.0, "mayo": -10.0, "junio": -13.0, "julio": -10.0, "agosto": 33.0, "septiembre": 106.0, "octubre": 19.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 125.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "ENERGY", "anio": 2026, "enero": -11.0, "febrero": -11.0, "marzo": -12.0, "abril": 8.0, "mayo": -3.0, "junio": 22.0, "julio": -7.0, "agosto": -2.0, "septiembre": 52.0, "octubre": 119.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 155.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "MAQUINARIA", "anio": 2026, "enero": -4.0, "febrero": -4.0, "marzo": -6.0, "abril": 13.0, "mayo": 94.0, "junio": -17.0, "julio": -1.0, "agosto": 16.0, "septiembre": -7.0, "octubre": -39.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 45.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "MONTACARGAS", "anio": 2026, "enero": 5.0, "febrero": 57.0, "marzo": -13.0, "abril": 4.0, "mayo": 164.0, "junio": 31.0, "julio": 13.0, "agosto": 46.0, "septiembre": 85.0, "octubre": 27.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 419.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "MOTOS", "anio": 2026, "enero": -30.0, "febrero": -91.0, "marzo": -58.0, "abril": -159.0, "mayo": -68.0, "junio": -44.0, "julio": 26.0, "agosto": 98.0, "septiembre": 354.0, "octubre": 123.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 151.0}, {"codigo": "5", "grupo": "MUNDO BEL", "empresa": "TRACTORES", "anio": 2026, "enero": -23.0, "febrero": 54.0, "marzo": 149.0, "abril": 230.0, "mayo": 51.0, "junio": 79.0, "julio": 108.0, "agosto": 68.0, "septiembre": 65.0, "octubre": 117.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 898.0}, {"codigo": "6", "grupo": "CONCESIONARIOS", "empresa": "CONCESIONARIOS", "anio": 2026, "enero": 101.0, "febrero": 285.0, "marzo": 557.0, "abril": 705.0, "mayo": 832.0, "junio": 519.0, "julio": 513.0, "agosto": 829.0, "septiembre": 1299.0, "octubre": 1438.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 7078.0}, {"codigo": "7", "grupo": "ALQUILER DE FLOTA", "empresa": "Inversiones Motors Lara", "anio": 2026, "enero": 111.0, "febrero": 117.0, "marzo": 120.0, "abril": 123.0, "mayo": 134.0, "junio": 138.0, "julio": 158.0, "agosto": 163.0, "septiembre": 193.0, "octubre": 176.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 1433.0}, {"codigo": "8", "grupo": "TRANSPORTE", "empresa": "Transporte Don Lino", "anio": 2026, "enero": -25.0, "febrero": 3.0, "marzo": 5.0, "abril": -2.0, "mayo": -2.0, "junio": 6.0, "julio": 17.0, "agosto": 30.0, "septiembre": 24.0, "octubre": 14.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 70.0}, {"codigo": "8", "grupo": "TRANSPORTE", "empresa": "Transporte Mega Motors", "anio": 2026, "enero": 10.0, "febrero": 51.0, "marzo": 23.0, "abril": 15.0, "mayo": 81.0, "junio": 30.0, "julio": 75.0, "agosto": 146.0, "septiembre": 94.0, "octubre": 187.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 712.0}, {"codigo": "9", "grupo": "GRUPO CARNICO", "empresa": "Alimentos La Natera", "anio": 2026, "enero": 1.0, "febrero": -19.0, "marzo": -17.0, "abril": -17.0, "mayo": -16.0, "junio": -15.0, "julio": -11.0, "agosto": -12.0, "septiembre": -12.0, "octubre": -9.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": -127.0}, {"codigo": "9", "grupo": "GRUPO CARNICO", "empresa": "Coma Carne", "anio": 2026, "enero": -11.0, "febrero": -7.0, "marzo": -11.0, "abril": -9.0, "mayo": -7.0, "junio": 3.0, "julio": 2.0, "agosto": 0.0, "septiembre": 14.0, "octubre": 2.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": -24.0}, {"codigo": "9", "grupo": "GRUPO CARNICO", "empresa": "Ganaderia", "anio": 2026, "enero": -9.0, "febrero": -17.0, "marzo": 2.0, "abril": -36.0, "mayo": 10.0, "junio": -20.0, "julio": 26.0, "agosto": 3.0, "septiembre": -78.0, "octubre": -83.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": -202.0}, {"codigo": "9", "grupo": "GRUPO CARNICO", "empresa": "Matadero Industrial Paraguana", "anio": 2026, "enero": -9.0, "febrero": -8.0, "marzo": 5.0, "abril": 10.0, "mayo": 6.0, "junio": 12.0, "julio": 8.0, "agosto": 19.0, "septiembre": 9.0, "octubre": 11.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 63.0}, {"codigo": "10", "grupo": "AGROINDUSTRIAL", "empresa": "Agricultura", "anio": 2026, "enero": -42.0, "febrero": -46.0, "marzo": 97.0, "abril": 12.0, "mayo": 249.0, "junio": -55.0, "julio": -74.0, "agosto": -12.0, "septiembre": -178.0, "octubre": -146.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": -195.0}, {"codigo": "10", "grupo": "AGROINDUSTRIAL", "empresa": "Agropecuaria San Marino & Anprocave", "anio": 2026, "enero": -8.0, "febrero": -35.0, "marzo": 115.0, "abril": 35.0, "mayo": 280.0, "junio": -21.0, "julio": -47.0, "agosto": 19.0, "septiembre": -150.0, "octubre": -146.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 42.0}, {"codigo": "10", "grupo": "AGROINDUSTRIAL", "empresa": "Alimentos Campo lindo", "anio": 2026, "enero": -33.0, "febrero": -11.0, "marzo": -18.0, "abril": -23.0, "mayo": -30.0, "junio": -34.0, "julio": -27.0, "agosto": -30.0, "septiembre": -29.0, "octubre": 0.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": -235.0}, {"codigo": "11", "grupo": "INMOBILIARIA Y CONSTRUCCION", "empresa": "HORMIGONES", "anio": 2026, "enero": 36.0, "febrero": 65.0, "marzo": 69.0, "abril": 91.0, "mayo": 57.0, "junio": 17.0, "julio": 38.0, "agosto": 25.0, "septiembre": 35.0, "octubre": 41.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 474.0}, {"codigo": "11", "grupo": "INMOBILIARIA Y CONSTRUCCION", "empresa": "INMOBILIARIA", "anio": 2026, "enero": 42.0, "febrero": 46.0, "marzo": 40.0, "abril": 48.0, "mayo": 48.0, "junio": 46.0, "julio": 45.0, "agosto": 57.0, "septiembre": 65.0, "octubre": 76.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 513.0}, {"codigo": "12", "grupo": "OTROS NEGOCIOS", "empresa": "HOTEL", "anio": 2026, "enero": 2.0, "febrero": 5.0, "marzo": 9.0, "abril": 6.0, "mayo": 8.0, "junio": 7.0, "julio": 11.0, "agosto": 10.0, "septiembre": 18.0, "octubre": 13.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 89.0}, {"codigo": "12", "grupo": "OTROS NEGOCIOS", "empresa": "PARQUE JARDIN", "anio": 2026, "enero": 14.0, "febrero": 6.0, "marzo": 8.0, "abril": 2.0, "mayo": 21.0, "junio": 14.0, "julio": 13.0, "agosto": 8.0, "septiembre": 0.0, "octubre": 4.0, "noviembre": 0.0, "diciembre": 0.0, "total_anual": 90.0}];
+
+    const MESES = [
+      "enero", "febrero", "marzo", "abril", "mayo", "junio",
+      "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+    ];
+
+    let currentSort = { col: 'codigo', asc: true };
+    let filteredData = [];
+    let chartMensualInstance = null;
+    let chartGruposInstance = null;
+
+    // Formateador de moneda estándar
+    function formatMoney(num) {
+      if (num === null || num === undefined) return "0.00";
+      return Number(num).toLocaleString('es-VE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    // Inicializar selectores de filtros
+    function initFilters() {
+      const grupos = [...new Set(RAW_DATA.map(d => d.grupo))].sort();
+      const selectGrupo = document.getElementById("filter-grupo");
+      grupos.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = g;
+        selectGrupo.appendChild(opt);
+      });
+
+      populateEmpresas("ALL");
+      applyFilters();
+    }
+
+    function onGrupoChange() {
+      const grp = document.getElementById("filter-grupo").value;
+      populateEmpresas(grp);
+      applyFilters();
+    }
+
+    function populateEmpresas(grupoSelected) {
+      const selectEmpresa = document.getElementById("filter-empresa");
+      const currentEmpVal = selectEmpresa.value;
+      selectEmpresa.innerHTML = '<option value="ALL">Todas las Empresas</option>';
+
+      let subset = RAW_DATA;
+      if (grupoSelected !== "ALL") {
+        subset = subset.filter(d => d.grupo === grupoSelected);
+      }
+
+      const empresas = [...new Set(subset.map(d => d.empresa))].sort();
+      empresas.forEach(e => {
+        const opt = document.createElement("option");
+        opt.value = e;
+        opt.textContent = e;
+        selectEmpresa.appendChild(opt);
+      });
+
+      if (empresas.includes(currentEmpVal)) {
+        selectEmpresa.value = currentEmpVal;
+      }
+    }
+
+    function resetFilters() {
+      document.getElementById("filter-anio").value = "ALL";
+      document.getElementById("filter-grupo").value = "ALL";
+      document.getElementById("filter-empresa").value = "ALL";
+      document.getElementById("filter-mes").value = "ALL";
+      document.getElementById("filter-search").value = "";
+      populateEmpresas("ALL");
+      applyFilters();
+    }
+
+    // Aplicar filtros
+    function applyFilters() {
+      const anio = document.getElementById("filter-anio").value;
+      const grupo = document.getElementById("filter-grupo").value;
+      const empresa = document.getElementById("filter-empresa").value;
+      const mes = document.getElementById("filter-mes").value;
+      const search = document.getElementById("filter-search").value.trim().toLowerCase();
+
+      filteredData = RAW_DATA.filter(row => {
+        if (anio !== "ALL" && String(row.anio) !== anio) return false;
+        if (grupo !== "ALL" && row.grupo !== grupo) return false;
+        if (empresa !== "ALL" && row.empresa !== empresa) return false;
+        if (search) {
+          const term = `${row.codigo} ${row.grupo} ${row.empresa}`.toLowerCase();
+          if (!term.includes(search)) return false;
+        }
+        return true;
+      });
+
+      sortData();
+      renderTable(mes);
+      updateKPIs(mes);
+      updateCharts(mes);
+    }
+
+    function sortTable(col) {
+      if (currentSort.col === col) {
+        currentSort.asc = !currentSort.asc;
+      } else {
+        currentSort.col = col;
+        currentSort.asc = true;
+      }
+      sortData();
+      renderTable(document.getElementById("filter-mes").value);
+    }
+
+    function sortData() {
+      const { col, asc } = currentSort;
+      filteredData.sort((a, b) => {
+        let vA = a[col];
+        let vB = b[col];
+        if (col === 'codigo') {
+          vA = Number(vA) || 0;
+          vB = Number(vB) || 0;
+        }
+        if (typeof vA === 'string') {
+          return asc ? vA.localeCompare(vB) : vB.localeCompare(vA);
+        }
+        return asc ? vA - vB : vB - vA;
+      });
+    }
+
+    function renderTable(mesActivo) {
+      const tbody = document.getElementById("tableBody");
+      const tfoot = document.getElementById("tableFoot");
+      tbody.innerHTML = "";
+
+      // Resaltar columna de mes seleccionado
+      document.querySelectorAll("th, td").forEach(el => el.classList.remove("col-highlight"));
+      if (mesActivo !== "ALL") {
+        document.querySelectorAll(`.col-${mesActivo}`).forEach(el => el.classList.add("col-highlight"));
+      }
+
+      if (filteredData.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="17" class="no-data">No se encontraron registros coincidentes con los filtros seleccionados.</td></tr>`;
+        tfoot.innerHTML = "";
+        document.getElementById("table-info").textContent = "0 registros encontrados";
+        return;
+      }
+
+      document.getElementById("table-info").textContent = `Mostrando ${filteredData.length} registro(s)`;
+
+      const totals = {
+        enero: 0, febrero: 0, marzo: 0, abril: 0, mayo: 0, junio: 0,
+        julio: 0, agosto: 0, septiembre: 0, octubre: 0, noviembre: 0, diciembre: 0,
+        total_anual: 0
+      };
+
+      filteredData.forEach(row => {
+        MESES.forEach(m => totals[m] += (row[m] || 0));
+        totals.total_anual += (row.total_anual || 0);
+
+        const tr = document.createElement("tr");
+        const badgeClass = row.anio === 2026 ? "badge-2026" : "badge-2025";
+
+        let monthsHtml = "";
+        MESES.forEach(m => {
+          const val = row[m] || 0;
+          let numClass = "";
+          if (val < 0) numClass = "num-neg";
+          else if (val === 0) numClass = "num-zero";
+          const isHl = (mesActivo === m) ? "col-highlight" : "";
+          monthsHtml += `<td class="col-${m} ${isHl} ${numClass}">${formatMoney(val)}</td>`;
+        });
+
+        const totalHl = (mesActivo === "ALL") ? "col-highlight" : "";
+
+        tr.innerHTML = `
+          <td class="text-center font-bold" style="color: var(--bel-gray);">${row.codigo}</td>
+          <td class="text-left font-semibold" style="color: var(--text-dark);">${row.grupo}</td>
+          <td class="text-left font-medium" style="color: #334155;">${row.empresa}</td>
+          <td class="text-center"><span class="badge-year ${badgeClass}">${row.anio}</span></td>
+          ${monthsHtml}
+          <td class="col-total_anual num-total ${totalHl}">${formatMoney(row.total_anual)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Totales en el pie de tabla
+      let tfootMonths = "";
+      MESES.forEach(m => {
+        const isHl = (mesActivo === m) ? "col-highlight" : "";
+        tfootMonths += `<td class="col-${m} ${isHl}">${formatMoney(totals[m])}</td>`;
+      });
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="4" class="text-center" style="letter-spacing: 0.5px;">TOTAL CONSOLIDADO</td>
+          ${tfootMonths}
+          <td class="col-total_anual">${formatMoney(totals.total_anual)}</td>
+        </tr>
+      `;
+    }
+
+    function updateKPIs(mesActivo) {
+      let totalFiltrado = 0;
+      let total2025 = 0;
+      let total2026 = 0;
+
+      filteredData.forEach(r => {
+        const val = (mesActivo === "ALL") ? (r.total_anual || 0) : (r[mesActivo] || 0);
+        totalFiltrado += val;
+      });
+
+      RAW_DATA.forEach(r => {
+        const val = (mesActivo === "ALL") ? (r.total_anual || 0) : (r[mesActivo] || 0);
+        if (r.anio === 2025) total2025 += val;
+        if (r.anio === 2026) total2026 += val;
+      });
+
+      document.getElementById("kpi-total-title").textContent = (mesActivo === "ALL") 
+        ? "Total Presupuesto" 
+        : `Total Mes: ${mesActivo.toUpperCase()}`;
+
+      document.getElementById("kpi-total").textContent = `$ ${formatMoney(totalFiltrado)}`;
+      document.getElementById("kpi-2025").textContent = `$ ${formatMoney(total2025)}`;
+      document.getElementById("kpi-2026").textContent = `$ ${formatMoney(total2026)}`;
+      document.getElementById("kpi-count").textContent = filteredData.length;
+    }
+
+    function updateCharts(mesActivo) {
+      const ctxMensual = document.getElementById("chartMensual").getContext("2d");
+      const ctxGrupos = document.getElementById("chartGrupos").getContext("2d");
+
+      // Datos para gráfico mensual (Evolución Ene - Dic: 2025 en Azul #006DC3, 2026 en Verde #00AE50)
+      const data2025 = new Array(12).fill(0);
+      const data2026 = new Array(12).fill(0);
+
+      filteredData.forEach(r => {
+        MESES.forEach((m, idx) => {
+          if (r.anio === 2025) data2025[idx] += (r[m] || 0);
+          if (r.anio === 2026) data2026[idx] += (r[m] || 0);
+        });
+      });
+
+      if (chartMensualInstance) chartMensualInstance.destroy();
+      chartMensualInstance = new Chart(ctxMensual, {
+        type: 'bar',
+        data: {
+          labels: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+          datasets: [
+            {
+              label: 'Año 2025',
+              data: data2025,
+              backgroundColor: 'rgba(0, 109, 195, 0.70)', /* Azul Corporativo */
+              borderColor: '#006DC3',
+              borderWidth: 1.5,
+              borderRadius: 4
+            },
+            {
+              label: 'Año 2026 (Presupuesto)',
+              data: data2026,
+              backgroundColor: 'rgba(0, 174, 80, 0.75)', /* Verde Principal BEL */
+              borderColor: '#00AE50',
+              borderWidth: 1.5,
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { 
+              position: 'top',
+              labels: {
+                usePointStyle: true,
+                font: { weight: '600' }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(v) { return '$ ' + (v/1000).toFixed(0) + 'k'; }
+              },
+              grid: {
+                color: '#e2e8f0'
+              }
+            },
+            x: {
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      // Gráfico de Grupos Consolidado
+      const gruposMap = {};
+      filteredData.forEach(r => {
+        const val = (mesActivo === "ALL") ? (r.total_anual || 0) : (r[mesActivo] || 0);
+        gruposMap[r.grupo] = (gruposMap[r.grupo] || 0) + val;
+      });
+
+      const sortedGrupos = Object.entries(gruposMap).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const labelsGrupos = sortedGrupos.map(x => x[0]);
+      const valuesGrupos = sortedGrupos.map(x => x[1]);
+
+      if (chartGruposInstance) chartGruposInstance.destroy();
+      chartGruposInstance = new Chart(ctxGrupos, {
+        type: 'bar',
+        data: {
+          labels: labelsGrupos,
+          datasets: [{
+            label: (mesActivo === 'ALL' ? 'Total Anual' : 'Mes: ' + mesActivo),
+            data: valuesGrupos,
+            backgroundColor: 'rgba(0, 142, 139, 0.85)', /* Teal Corporativo GyP */
+            borderColor: '#008E8B',
+            borderWidth: 1.5,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              ticks: {
+                callback: function(v) { return '$ ' + (v/1000).toFixed(0) + 'k'; }
+              },
+              grid: { color: '#e2e8f0' }
+            },
+            y: {
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    function exportCSV() {
+      if (filteredData.length === 0) return alert("No hay datos para exportar.");
+      let csv = "Codigo;Grupo;Empresa;Anio;Enero;Febrero;Marzo;Abril;Mayo;Junio;Julio;Agosto;Septiembre;Octubre;Noviembre;Diciembre;Total Anual\n";
+      filteredData.forEach(r => {
+        const line = [
+          r.codigo,
+          `"${r.grupo}"`,
+          `"${r.empresa}"`,
+          r.anio,
+          r.enero, r.febrero, r.marzo, r.abril, r.mayo, r.junio,
+          r.julio, r.agosto, r.septiembre, r.octubre, r.noviembre, r.diciembre,
+          r.total_anual
+        ].join(";");
+        csv += line + "\n";
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dashboard_bel_export_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    window.onload = initFilters;
+  </script>
+</body>
+</html>
